@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --white: #ffffff;
+      --off-white: #f5f3f0;
+      --dark: #111111;
+      --mid: #555555;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--white);
+      font-family: 'Cormorant Garamond', serif;
+      overflow: hidden;
+    }
+
+    .hero {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Zameni src sa putanjom do tvoje fotografije */
+    .hero-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    /* Nevidljivi klikabilni slojevi */
+    .click-zone {
+      position: absolute;
+      cursor: pointer;
+      z-index: 10;
+      /* outline: 2px dashed red; */ /* Odkomentiraj da vidiš gde su zone dok podešavaš */
+    }
+
+    /*
+      PODEŠAVANJE ZONA:
+      Promeni top/left/width/height da poklopite neon znake na tvojoj slici.
+      Vrednosti su u procentima (%) od dimenzija slike.
+      
+      Primer: ako je znak "FOTOGRAFIJA" u levoj trećini slike:
+        top: 35%, left: 10%, width: 30%, height: 20%
+    */
+
+    #zona-fotografija {
+      top: 25%;
+      left: 34%;
+      width: 28%;
+      height: 20%;
+    }
+
+    #zona-poezija {
+      top: 25%;
+      left: 63%;
+      width: 26%;
+      height: 20%;
+    }
+
+    .click-zone:hover {
+      /* Suptilni kursor efekat — bez vizuelnih promena na znaku */
+      cursor: pointer;
+    }
+
+    /* Naziv na vrhu */
+    .site-title {
+      position: fixed;
+      top: 1.8rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: 1.4rem;
+      letter-spacing: 0.18em;
+      color: rgba(255,255,255,0.75);
+      text-shadow: 0 0 18px rgba(255,80,60,0.5), 0 1px 4px rgba(0,0,0,0.5);
+      pointer-events: none;
+      animation: fadein 2s ease 0.5s both;
+      white-space: nowrap;
+    }
+
+    /* Mali hint tekst na dnu, jedva vidljiv */
+    .hint {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Jost', sans-serif;
+      font-weight: 200;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: rgba(100,100,100,0.4);
+      text-transform: uppercase;
+      pointer-events: none;
+      animation: fadein 3s ease 1.5s both;
+    }
+
+    @keyframes fadein {
+      from { opacity: 0; transform: translateX(-50%) translateY(6px); }
+      to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <!--
+      ZAMENA SLIKE:
+      Zameni "tvoja-fotografija.jpg" sa pravim imenom fajla tvoje slike.
+      Sliku postavi u isti folder kao i index.html.
+    -->
+    <img class="hero-image" src="kida_kidalica.jpg" alt="fotografija i poezija">
+
+    <!-- Nevidljiva zona za klik — FOTOGRAFIJA -->
+    <div class="click-zone" id="zona-fotografija"
+         onclick="window.location.href='fotografije.html'"
+         title="Fotografija"></div>
+
+    <!-- Nevidljiva zona za klik — POEZIJA -->
+    <div class="click-zone" id="zona-poezija"
+         onclick="window.location.href='poezija.html'"
+         title="Poezija"></div>
+  </div>
+
+  <h1 class="site-title">φιλάκι</h1>
+  <p class="hint">klikni na svetlo</p>
+
+</body>
+</html>

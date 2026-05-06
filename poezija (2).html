@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>φιλάκι — poezija</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: #f5f3f0;
+      min-height: 100vh;
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    body {
+      padding: 5.5rem 3rem 6rem;
+    }
+
+    /* ── Navigacija ── */
+    .back {
+      position: fixed;
+      top: 1.6rem; left: 2rem;
+      z-index: 100;
+      font-family: 'Jost', sans-serif;
+      font-weight: 200; font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      color: rgba(60,50,40,0.4);
+      text-decoration: none; text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .back:hover { color: rgba(60,50,40,0.85); }
+
+    .site-title {
+      position: fixed; top: 1.4rem; left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic; font-weight: 300;
+      font-size: 1.05rem; letter-spacing: 0.22em;
+      color: rgba(60,50,40,0.3);
+      pointer-events: none;
+    }
+
+    /* ── Grid ── */
+    .poem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 3rem 2.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* ── Negativ kartica ── */
+    .neg-card {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      /* Lagana senka na beloj pozadini */
+      filter: drop-shadow(0 4px 14px rgba(0,0,0,0.18));
+      transition: transform 0.3s ease, filter 0.3s ease;
+    }
+    .neg-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      filter: drop-shadow(0 8px 22px rgba(0,0,0,0.28));
+    }
+
+    /* ── Perforacijska traka ── */
+    .perfo {
+      background: #1a1a14;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      padding: 0 7px;
+      gap: 0;
+      position: relative;
+      justify-content: space-between;
+    }
+    .perfo.top    { border-radius: 3px 3px 0 0; }
+    .perfo.bottom { border-radius: 0 0 3px 3px; }
+
+    /* φιλάκι tekst u perforacijskoj traci */
+    .perfo-brand {
+      position: absolute;
+      left: 50%; transform: translateX(-50%);
+      font-family: 'Jost', sans-serif;
+      font-weight: 200; font-size: 0.42rem;
+      letter-spacing: 0.25em;
+      color: rgba(220,215,180,0.22);
+      text-transform: lowercase;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Rupice */
+    .holes {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .hole {
+      width: 10px; height: 10px;
+      border-radius: 2px;
+      background: #f5f3f0; /* ista boja kao pozadina — izgledaju kao prave rupe */
+      box-shadow:
+        inset 0 1px 2px rgba(0,0,0,0.35),
+        0 0 0 1px rgba(0,0,0,0.25);
+      flex-shrink: 0;
+    }
+
+    /* ── Telo negativnog frejma ── */
+    .neg-frame {
+      position: relative;
+      overflow: hidden;
+      /* Tamne bočne ivice filma */
+      border-left:  8px solid #1a1a14;
+      border-right: 8px solid #1a1a14;
+    }
+
+    /* Slika talasa — invertovana kao pravi negativ */
+    .neg-frame img {
+      display: block;
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      object-position: center;
+      /* Ovo je ključno — pravi negativ efekat */
+      filter: invert(1) grayscale(1) brightness(0.92) contrast(1.1);
+    }
+
+    /* Overlay sa brojem pesme gore levo i naslovom u sredini */
+    .neg-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .poem-number {
+      position: absolute;
+      top: 0.55rem; left: 0.7rem;
+      font-family: 'Jost', sans-serif;
+      font-weight: 200; font-size: 0.55rem;
+      letter-spacing: 0.3em;
+      color: rgba(240,235,210,0.55);
+    }
+
+    .poem-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic; font-weight: 300;
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      line-height: 1.4;
+      text-align: center;
+      padding: 0 1rem;
+      /* Svetli tekst na invertovanoj slici */
+      color: rgba(245,240,215,0.9);
+      text-shadow:
+        0 0 20px rgba(0,0,0,0.9),
+        0 0 6px rgba(0,0,0,0.7),
+        0 1px 3px rgba(0,0,0,0.8);
+    }
+
+    /* ── Lightbox ── */
+    .poem-lightbox {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(10,10,8,0.97);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .poem-lightbox.active { display: flex; }
+
+    .lb-img-wrap {
+      position: relative;
+      max-width: 88vw;
+      max-height: 88vh;
+      animation: lb-appear 0.4s ease both;
+    }
+    @keyframes lb-appear {
+      from { opacity: 0; transform: scale(0.97); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .lb-img-wrap img {
+      max-width: 100%; max-height: 88vh;
+      object-fit: contain; display: block;
+      box-shadow: 0 10px 50px rgba(0,0,0,0.9);
+    }
+
+    .lb-nav {
+      position: fixed;
+      top: 50%; transform: translateY(-50%);
+      background: none; border: none;
+      color: rgba(220,215,180,0.25);
+      font-size: 2.5rem; line-height: 1;
+      cursor: pointer; padding: 1rem;
+      transition: color 0.2s;
+    }
+    .lb-nav:hover { color: rgba(220,215,180,0.75); }
+    .lb-nav.prev { left: 0.5rem; }
+    .lb-nav.next { right: 0.5rem; }
+
+    .lb-close {
+      position: fixed; top: 1.5rem; right: 2rem;
+      background: none; border: none;
+      color: rgba(220,215,180,0.25);
+      font-family: 'Jost', sans-serif;
+      font-weight: 200; font-size: 0.72rem;
+      letter-spacing: 0.3em; text-transform: uppercase;
+      cursor: pointer; transition: color 0.2s;
+    }
+    .lb-close:hover { color: rgba(220,215,180,0.75); }
+
+    .lb-counter {
+      position: fixed; bottom: 1.8rem; left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Jost', sans-serif;
+      font-weight: 200; font-size: 0.65rem;
+      letter-spacing: 0.4em;
+      color: rgba(220,215,180,0.18);
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 5rem 1.2rem 4rem; }
+      .poem-grid { grid-template-columns: repeat(2, 1fr); gap: 2rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <a class="back" href="index.html">← nazad</a>
+  <p class="site-title">φιλάκι</p>
+
+  <!--
+    ═══════════════════════════════════════════
+    KAKO MENJATI PESME:
+
+    Za svaku pesmu menjaj:
+      1. data-img="pesma-01.jpg"   → ime fajla tvoje slike pesme
+      2. data-number="01"          → broj pesme
+      3. data-title="Naziv"        → naslov pesme
+      4. .poem-number tekst        → isti broj (npr. 01)
+      5. .poem-title tekst         → isti naslov
+
+    Slika "talasi.jpg" je pozadina svih negativa.
+    Ako hoćeš drugačiju pozadinu za neki negativ,
+    promeni src="talasi.jpg" u tom neg-frame-u.
+    ═══════════════════════════════════════════
+  -->
+
+  <div class="poem-grid">
+
+    <!-- Pesma 1 -->
+    <div class="neg-card" data-img="pesma-01.jpg" data-number="01" data-title="Naziv pesme">
+      <div class="perfo top">
+        <div class="holes">
+          <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+          <div class="hole"></div><div class="hole"></div>
+        </div>
+        <span class="perfo-brand">φιλάκι</span>
+        <div class="holes">
+          <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+          <div class="hole"></div><div class="hole"></div>
+        </div>
+      </div>
+      <div class="neg-frame">
+        <img src="talasi.jpg" alt="">
+        <div class="neg-overlay">
+          <span class="poem-number">01</span>
+          <h3 class="poem-title">Naziv pesme</h3>
+        </div>
+      </div>
+      <div class="perfo bottom">
+        <div class="holes">
+          <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+          <div class="hole"></div><div class="hole"></div>
+        </div>
+        <span class="perfo-brand">φιλάκι</span>
+        <div class="holes">
+          <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+          <div class="hole"></div><div class="hole"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pesma 2 -->
+    <div class="neg-card" data-img="pesma-02.jpg" data-number="02" data-title="Naziv pesme">
+      <div class="perfo top">
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+        <span class="perfo-brand">φιλάκι</span>
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+      </div>
+      <div class="neg-frame">
+        <img src="talasi.jpg" alt="">
+        <div class="neg-overlay">
+          <span class="poem-number">02</span>
+          <h3 class="poem-title">Naziv pesme</h3>
+        </div>
+      </div>
+      <div class="perfo bottom">
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+        <span class="perfo-brand">φιλάκι</span>
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+      </div>
+    </div>
+
+    <!-- Pesma 3 -->
+    <div class="neg-card" data-img="pesma-03.jpg" data-number="03" data-title="Naziv pesme">
+      <div class="perfo top">
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+        <span class="perfo-brand">φιλάκι</span>
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+      </div>
+      <div class="neg-frame">
+        <img src="talasi.jpg" alt="">
+        <div class="neg-overlay">
+          <span class="poem-number">03</span>
+          <h3 class="poem-title">Naziv pesme</h3>
+        </div>
+      </div>
+      <div class="perfo bottom">
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+        <span class="perfo-brand">φιλάκι</span>
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+      </div>
+    </div>
+
+    <!-- Pesma 4 -->
+    <div class="neg-card" data-img="pesma-04.jpg" data-number="04" data-title="Naziv pesme">
+      <div class="perfo top">
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+        <span class="perfo-brand">φιλάκι</span>
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+      </div>
+      <div class="neg-frame">
+        <img src="talasi.jpg" alt="">
+        <div class="neg-overlay">
+          <span class="poem-number">04</span>
+          <h3 class="poem-title">Naziv pesme</h3>
+        </div>
+      </div>
+      <div class="perfo bottom">
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+        <span class="perfo-brand">φιλάκι</span>
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+      </div>
+    </div>
+
+    <!-- Pesma 5 -->
+    <div class="neg-card" data-img="pesma-05.jpg" data-number="05" data-title="Naziv pesme">
+      <div class="perfo top">
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+        <span class="perfo-brand">φιλάκι</span>
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+      </div>
+      <div class="neg-frame">
+        <img src="talasi.jpg" alt="">
+        <div class="neg-overlay">
+          <span class="poem-number">05</span>
+          <h3 class="poem-title">Naziv pesme</h3>
+        </div>
+      </div>
+      <div class="perfo bottom">
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+        <span class="perfo-brand">φιλάκι</span>
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+      </div>
+    </div>
+
+    <!-- Pesma 6 -->
+    <div class="neg-card" data-img="pesma-06.jpg" data-number="06" data-title="Naziv pesme">
+      <div class="perfo top">
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+        <span class="perfo-brand">φιλάκι</span>
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+      </div>
+      <div class="neg-frame">
+        <img src="talasi.jpg" alt="">
+        <div class="neg-overlay">
+          <span class="poem-number">06</span>
+          <h3 class="poem-title">Naziv pesme</h3>
+        </div>
+      </div>
+      <div class="perfo bottom">
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+        <span class="perfo-brand">φιλάκι</span>
+        <div class="holes"><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div><div class="hole"></div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Lightbox — otvara tvoju gotovu sliku pesme -->
+  <div class="poem-lightbox" id="poem-lightbox">
+    <button class="lb-close" onclick="closeLb()">zatvoriti ×</button>
+    <button class="lb-nav prev" onclick="navLb(-1)">‹</button>
+    <div class="lb-img-wrap">
+      <img id="lb-img" src="" alt="">
+    </div>
+    <button class="lb-nav next" onclick="navLb(1)">›</button>
+    <p class="lb-counter" id="lb-counter"></p>
+  </div>
+
+  <script>
+    const cards = Array.from(document.querySelectorAll('.neg-card'));
+    let cur = 0;
+
+    cards.forEach((card, i) => card.addEventListener('click', () => openLb(i)));
+
+    function openLb(i) {
+      cur = i; updateLb();
+      document.getElementById('poem-lightbox').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLb() {
+      document.getElementById('poem-lightbox').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    function navLb(dir) {
+      cur = (cur + dir + cards.length) % cards.length;
+      updateLb();
+    }
+    function updateLb() {
+      const c = cards[cur];
+      const wrap = document.querySelector('.lb-img-wrap');
+      wrap.style.animation = 'none';
+      wrap.offsetHeight;
+      wrap.style.animation = 'lb-appear 0.4s ease both';
+      document.getElementById('lb-img').src = c.dataset.img;
+      document.getElementById('lb-img').alt = c.dataset.title;
+      document.getElementById('lb-counter').textContent =
+        c.dataset.number + ' / ' + String(cards.length).padStart(2,'0');
+    }
+
+    document.addEventListener('keydown', e => {
+      if (!document.getElementById('poem-lightbox').classList.contains('active')) return;
+      if (e.key === 'ArrowRight') navLb(1);
+      if (e.key === 'ArrowLeft')  navLb(-1);
+      if (e.key === 'Escape')     closeLb();
+    });
+    document.getElementById('poem-lightbox').addEventListener('click', function(e) {
+      if (e.target === this) closeLb();
+    });
+  </script>
+
+</body>
+</html>
